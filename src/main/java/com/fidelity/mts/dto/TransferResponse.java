@@ -11,7 +11,8 @@ public record TransferResponse(
 		String message,
 		Long debitedFrom,
 		Long creditedTo,
-		BigDecimal amount
+		BigDecimal amount,
+		int rewardPoints
 		) {
  
 	public UUID transactionId() {
@@ -38,6 +39,9 @@ public record TransferResponse(
 		return amount;
 	}
 
+	public int rewardPoints() {
+		return rewardPoints;
+	}
+
  
 }
- 

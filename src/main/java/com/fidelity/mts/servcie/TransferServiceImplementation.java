@@ -15,6 +15,7 @@ import com.fidelity.mts.exception.AccountNotFoundException;
 import com.fidelity.mts.exception.InsufficientBalanceException;
 import com.fidelity.mts.repo.AccountRepo;
 import com.fidelity.mts.repo.TransactionLogRepo;
+import com.fidelity.mts.servcie.RewardService;
 
 @Service
 public class TransferServiceImplementation implements TransferService{
@@ -25,6 +26,8 @@ public class TransferServiceImplementation implements TransferService{
 	AccountRepo repo;
 	@Autowired
 	TransactionLogRepo logrepo;
+	@Autowired
+	RewardService rewardService;
 	
 	@Override
 	public TransferResponse transferMoney(TransferRequest transferRequest) {
@@ -74,13 +77,30 @@ public class TransferServiceImplementation implements TransferService{
 	    repo.save(fromAcc);
 		repo.save(toAcc);
 		logrepo.save(log);
-			
+		rewardService.recordReward(log);
+		
+		int rewardPoints = calculateRewardPoints(log);
 		TransferResponse response = new TransferResponse(
-				log.getId(),log.getStatus(),"Successfull",log.getFromAccountId(),log.getToAccountId(),log.getAmount());
+				log.getId(),log.getStatus(),"Successfull",log.getFromAccountId(),log.getToAccountId(),log.getAmount(), rewardPoints);
 		return response;
-			
+	}
+
+	private int calculateRewardPoints(TransactionLog transactionLog) {
+		if (transactionLog == null || transactionLog.getStatus() != TransactionStatus.SUCCESS) {
+			return 0;
 		}
-	
+		if (transactionLog.getFromAccountId().equals(transactionLog.getToAccountId())) {
+			return 0;
+		}
+		BigDecimal minimumEligibleAmount = BigDecimal.valueOf(100);
+		if (transactionLog.getAmount() == null || transactionLog.getAmount().compareTo(minimumEligibleAmount) <= 0) {
+			return 0;
+		}
+		return transactionLog.getAmount()
+				.divideToIntegralValue(BigDecimal.valueOf(100))
+				.intValue();
+	}
+
     @Override
     public List<TransactionLog> getTransaction(Long id){
         return logrepo.findByFromAccountIdOrToAccountId(id, id);
@@ -88,7 +108,7 @@ public class TransferServiceImplementation implements TransferService{
 
     @Override
     public List<TransactionLog> findByFromAccountId(Long id) {
-	   return logrepo.findByFromAccountId(id);
+	  return logrepo.findByFromAccountId(id);
     }
 
     @Override

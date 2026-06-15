@@ -6,6 +6,8 @@
         <a *ngIf="accountId" [routerLink]="['/getDetails', accountId]" class="btn btn-warning">GET DETAILS</a>
         <br>
         <a *ngIf="accountId" [routerLink]="['/getBalance', accountId]" class="btn btn-primary">GET BALANCE</a>
+        <br>
+        <a [routerLink]="['/transfer']" class="btn btn-success">TRANSFER MONEY</a>
 
     </div>
     </div>

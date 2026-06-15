@@ -1,0 +1,64 @@
+<div class="transfer-container">
+  <h1>Money Transfer</h1>
+
+  <div *ngIf="errorMessage" class="alert alert-danger">
+    {{ errorMessage }}
+  </div>
+
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+
+  <div *ngIf="transferResponse && transferResponse.status === 'SUCCESS'" class="result-box">
+    <p><strong>Transaction ID:</strong> {{ transferResponse.transactionId }}</p>
+    <p><strong>From Account:</strong> {{ transferResponse.debitedFrom }}</p>
+    <p><strong>To Account:</strong> {{ transferResponse.creditedTo }}</p>
+    <p><strong>Amount:</strong> {{ transferResponse.amount }}</p>
+    <p><strong>Status:</strong> {{ transferResponse.status }}</p>
+    <p><strong>Reward Points Earned:</strong> {{ transferResponse.rewardPoints }}</p>
+  </div>
+
+  <div *ngIf="!transferResponse || transferResponse.status !== 'SUCCESS'" class="form-group">
+    <label for="fromAccountId">From Account ID:</label>
+    <input
+      id="fromAccountId"
+      [(ngModel)]="fromAccountId"
+      type="number"
+      placeholder="Enter source account ID"
+      class="form-control"
+      [disabled]="isLoading"
+    />
+
+    <label for="toAccountId">To Account ID:</label>
+    <input
+      id="toAccountId"
+      [(ngModel)]="toAccountId"
+      type="number"
+      placeholder="Enter destination account ID"
+      class="form-control"
+      [disabled]="isLoading"
+    />
+
+    <label for="amount">Amount:</label>
+    <input
+      id="amount"
+      [(ngModel)]="amount"
+      type="number"
+      placeholder="Enter transfer amount"
+      class="form-control"
+      [disabled]="isLoading"
+    />
+
+    <button
+      (click)="performTransfer()"
+      class="btn btn-success"
+      [disabled]="isLoading"
+    >
+      {{ isLoading ? 'Processing...' : 'Transfer' }}
+    </button>
+  </div>
+
+  <div class="btn-grp" *ngIf="showBackButton || transferResponse">
+    <button (click)="navigate()" class="btn btn-secondary">Back to Home</button>
+  </div>
+</div>
